@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+
+@theme {
+  --font-satoshi: "Satoshi", sans-serif;
+  --font-display: "Anton", sans-serif;
+  --color-primary: #FBF850;
+}
+
+@layer base {
+  :root {
+    --primary: #FBF850;
+    --primary-rgb: 251, 248, 80;
+    --secondary: #FFFFFF;
+    --background: #000000;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    cursor: none;
+  }
+
+  body {
+    @apply bg-black text-white font-satoshi antialiased;
+    cursor: none;
+  }
+
+  ::selection {
+    @apply bg-primary text-black;
+  }
+
+  ::-moz-selection {
+    @apply bg-primary text-black;
+  }
+
+  button, a, summary {
+    @apply cursor-none;
+  }
+
+  /* Subheadline (Tag above) */
+  .subheadline {
+    @apply text-white text-xs font-medium tracking-[0.2em] uppercase mb-4 block;
+  }
+
+  /* Main Headline */
+  h1 {
+    @apply font-display font-normal text-5xl md:text-8xl leading-[0.9] tracking-tight uppercase text-white;
+  }
+
+  /* Section Headline */
+  h2 {
+    @apply text-4xl md:text-5xl font-satoshi font-bold leading-[1.1] text-[var(--primary)] tracking-tight;
+  }
+
+  h3 {
+    @apply font-satoshi font-bold text-xl md:text-2xl text-white;
+  }
+
+  p {
+    @apply text-base md:text-lg font-light leading-relaxed text-white/80;
+  }
+
+  .caption {
+    @apply text-[14px] font-normal text-[var(--text-muted)] opacity-60;
+  }
+
+  section {
+    @apply pt-8 pb-24 md:pt-12 md:pb-32 scroll-mt-[64px];
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-[var(--primary)] text-black px-8 py-4 rounded-xl font-bold text-lg hover:brightness-110 active:scale-95;
+    box-shadow: 10px 10px 30px rgba(var(--primary-rgb), 0.15);
+  }
+
+  .nav-link {
+    @apply text-white hover:text-[var(--primary)] transition-all font-light hover:font-medium;
+  }
+
+  .card {
+    @apply bg-zinc-900/40 p-8 rounded-2xl border border-white/5 hover:border-[var(--primary)] transition-all;
+  }
+
+  .grid-background {
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: 
+      radial-gradient(circle at 50% 0%, black 10%, transparent 70%),
+      radial-gradient(circle at 0% 40%, rgba(0,0,0,0.4) 0%, transparent 40%),
+      radial-gradient(circle at 100% 70%, rgba(0,0,0,0.4) 0%, transparent 40%);
+    @apply opacity-60;
+  }
+
+  .firefly-btn {
+    @apply relative overflow-hidden bg-black text-[var(--primary)] border border-neutral-800 px-6 py-2 rounded-lg font-light hover:text-black hover:font-medium transition-all;
+    z-index: 1;
+  }
+
+  .firefly-btn .firefly-track {
+    @apply absolute inset-0 -z-10 pointer-events-none rounded-lg;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    padding: 1px;
+  }
+
+  .firefly-btn .firefly-track::before {
+    content: '';
+    @apply absolute aspect-square w-[100px];
+    background: radial-gradient(circle, var(--primary) 0%, var(--primary) 25%, transparent 70%);
+    filter: blur(6px);
+    offset-path: inset(0 round 8px);
+    offset-anchor: center;
+    animation: firefly-move-smooth 2s linear infinite;
+  }
+
+  .firefly-btn:hover {
+    @apply bg-[var(--primary)] border-[var(--primary)];
+  }
+
+  .firefly-btn:hover .firefly-track {
+    @apply hidden;
+  }
+}
+
+/* Infinite Carousel Animation */
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes firefly-move-smooth {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-scroll {
+  animation: scroll 30s linear infinite;
+}
+
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
