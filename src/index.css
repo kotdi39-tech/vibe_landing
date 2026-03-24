@@ -18,24 +18,22 @@
 
   html {
     scroll-behavior: smooth;
-    cursor: none;
   }
 
   body {
-    @apply bg-black text-white font-satoshi antialiased;
-    cursor: none;
+    @apply bg-black text-white font-satoshi antialiased overflow-x-hidden;
   }
 
-  ::selection {
-    @apply bg-primary text-black;
+  @media (pointer: fine) {
+    html, body, button, a, summary {
+      cursor: none;
+    }
   }
 
-  ::-moz-selection {
-    @apply bg-primary text-black;
-  }
-
-  button, a, summary {
-    @apply cursor-none;
+  @media (pointer: coarse) {
+    html, body, button, a, summary {
+      cursor: auto;
+    }
   }
 
   /* Subheadline (Tag above) */
@@ -125,6 +123,23 @@
   .firefly-btn:hover .firefly-track {
     @apply hidden;
   }
+
+  /* Disable hover effects on touch devices */
+  @media (hover: none) {
+    .hover\:brightness-110:hover { @apply brightness-100; }
+    .hover\:text-\[var\(--primary\)\]:hover { @apply text-white; }
+    .hover\:bg-white\/10:hover { @apply bg-transparent; }
+    .hover\:border-\[var\(--primary\)\]:hover { @apply border-white/5; }
+    .hover\:bg-white\/5:hover { @apply bg-transparent; }
+    .hover\:translate-x-1:hover { @apply translate-x-0; }
+    .group:hover .group-hover\:opacity-100 { @apply opacity-0; }
+    .group:hover .group-hover\:translate-x-1 { @apply translate-x-0; }
+    
+    .btn-primary:hover { @apply brightness-100; }
+    .nav-link:hover { @apply text-white font-light; }
+    .firefly-btn:hover { @apply bg-black text-[var(--primary)] border-neutral-800; }
+    .firefly-btn:hover .firefly-track { @apply block; }
+  }
 }
 
 /* Infinite Carousel Animation */
@@ -158,4 +173,16 @@
 
 .animate-scroll:hover {
   animation-play-state: paused;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
 }

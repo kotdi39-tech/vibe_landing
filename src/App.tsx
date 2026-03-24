@@ -45,13 +45,14 @@ interface FormData {
 
 // --- Components ---
 
-const CustomCursor = () => {
+const CustomCursor = ({ isMobile }: { isMobile: boolean }) => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    if (isMobile) return;
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
       if (!isVisible) setIsVisible(true);
@@ -89,9 +90,9 @@ const CustomCursor = () => {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, [isVisible]);
+  }, [isVisible, isMobile]);
 
-  if (!isVisible) return null;
+  if (!isVisible || isMobile) return null;
 
   return (
     <>
@@ -150,10 +151,27 @@ const Modal = ({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () => void
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted to diana1nikiforova@gmail.com:', formData);
-    setSubmitted(true);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Something went wrong. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      alert('Failed to send message. Please check your connection.');
+    }
   };
 
   return (
@@ -170,7 +188,7 @@ const Modal = ({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () => void
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
-            className="bg-[#111] border border-neutral-800 rounded-3xl p-8 max-w-md w-full relative shadow-2xl cursor-default"
+            className="bg-[#111] border border-neutral-800 rounded-3xl p-3 md:p-8 max-w-md w-full relative shadow-2xl cursor-default"
             onClick={(e) => e.stopPropagation()}
           >
             <button 
@@ -291,7 +309,7 @@ const EmailSelectorModal = ({ isOpen, onClose, lang }: { isOpen: boolean; onClos
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-sm bg-neutral-900 border border-neutral-800 rounded-3xl p-8 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-sm bg-neutral-900 border border-neutral-800 rounded-3xl p-3 md:p-8 shadow-2xl overflow-hidden"
           >
             <button 
               onClick={onClose}
@@ -630,36 +648,36 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const radius = isMobile ? 100 : 150;
+  const radius = isMobile ? 110 : 170;
   
   return (
-    <div className={`relative w-full ${isMobile ? 'h-[350px]' : 'h-[450px]'} bg-black/40 rounded-3xl overflow-hidden border border-white/5 flex items-center justify-center`}>
+    <div className={`relative w-full ${isMobile ? 'h-[400px]' : 'h-[550px]'} bg-black/40 rounded-3xl overflow-hidden border border-white/5 flex items-center justify-center`}>
       <div className="absolute inset-0 grid-background opacity-20" />
       
       {/* Wrapper to shift content slightly top-left as requested, but centered on mobile */}
-      <div className={`relative w-full h-full ${isMobile ? '' : '-translate-x-6 -translate-y-6'} flex items-center justify-center`}>
+      <div className={`relative w-full h-full flex items-center justify-center`}>
         {/* Central Project Core */}
         <motion.div 
-          className="relative z-20 w-24 h-24 md:w-32 md:h-32 bg-zinc-900 rounded-full border-2 border-[var(--primary)] flex items-center justify-center shadow-[0_0_50px_rgba(251,248,80,0.2)]"
+          className="relative z-20 w-28 h-28 md:w-36 md:h-36 bg-zinc-900 rounded-full border-2 border-[var(--primary)] flex items-center justify-center shadow-[0_0_50px_rgba(251,248,80,0.2)]"
           animate={{ 
-            boxShadow: ["0_0_20px_rgba(251,248,80,0.1)", "0_0_60px_rgba(251,248,80,0.3)", "0_0_20px_rgba(251,248,80,0.1)"],
+            boxShadow: ["0_0_25px_rgba(251,248,80,0.1)", "0_0_70px_rgba(251,248,80,0.3)", "0_0_25px_rgba(251,248,80,0.1)"],
             scale: [1, 1.05, 1]
           }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         >
           <div className="text-center">
-            <div className="text-[var(--primary)] font-display text-[8px] md:text-[10px] uppercase tracking-widest mb-1">Developers</div>
-            <div className="text-white font-display text-lg md:text-xl uppercase tracking-tighter">Core</div>
+            <div className="text-[var(--primary)] font-display text-[10px] md:text-[11px] uppercase tracking-widest mb-1">Developers</div>
+            <div className="text-white font-display text-xl md:text-2xl uppercase tracking-tighter font-medium">Core</div>
           </div>
           
           {/* Orbiting Rings */}
           <motion.div 
-            className="absolute inset-[-15px] md:inset-[-20px] rounded-full border border-white/10"
+            className="absolute inset-[-15px] md:inset-[-25px] rounded-full border border-white/10"
             animate={{ rotate: 360 }}
             transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
           />
           <motion.div 
-            className="absolute inset-[-40px] md:inset-[-60px] rounded-full border border-white/5 border-dashed"
+            className="absolute inset-[-40px] md:inset-[-65px] rounded-full border border-white/5 border-dashed"
             animate={{ rotate: -360 }}
             transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
           />
@@ -682,7 +700,7 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
               <div 
                 className="absolute origin-bottom z-10"
                 style={{ 
-                  height: radius - (isMobile ? 25 : 35), // Adjusted to end before the pill
+                  height: radius - (isMobile ? 40 : 60), // Adjusted to end before the pill and core
                   width: '1px',
                   left: '50%',
                   bottom: '50%',
@@ -714,7 +732,7 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
               
               {/* Unified Floating Node */}
               <motion.div
-                className="absolute z-30 px-3 py-1 md:px-4 md:py-2 bg-zinc-900/90 border border-white/10 rounded-full backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.9)] flex items-center gap-2"
+                className="absolute z-30 px-4 py-1.5 md:px-5 md:py-2.5 bg-zinc-900/90 border border-white/10 rounded-full backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.9)] flex items-center gap-2.5"
                 style={{ 
                   left: `calc(50% + ${x}px)`,
                   top: `calc(50% + ${y}px)`,
@@ -726,8 +744,8 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
                 viewport={{ once: true }}
                 animate={{ 
                   // Unified floating animation for the entire container
-                  translateY: [0, -10 - i * 2, 0],
-                  translateX: [0, 8 + i, 0],
+                  translateY: [0, -8 - i * 1.5, 0],
+                  translateX: [0, 6 + i * 0.8, 0],
                   rotate: [-1, 1, -1],
                 }}
                 transition={{ 
@@ -738,8 +756,8 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
                   rotate: { duration: 10 + i, repeat: Infinity, ease: "easeInOut" }
                 }}
               >
-                <div className="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-[var(--primary)] shadow-[0_0_12px_var(--primary)]" />
-                <span className="text-[8px] md:text-[10px] uppercase tracking-widest text-white font-medium whitespace-nowrap">{node.label}</span>
+                <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[var(--primary)] shadow-[0_0_12px_var(--primary)]" />
+                <span className="text-[10px] md:text-[13px] uppercase tracking-widest text-white font-semibold whitespace-nowrap">{node.label}</span>
               </motion.div>
             </React.Fragment>
           );
@@ -752,15 +770,16 @@ const TeamFoundationVisual = ({ lang }: { lang: Language }) => {
 const VacationsDescription = ({ lang }: { lang: Language }) => {
   const t = translations[lang].portfolio.vacations;
   return (
-    <div className="w-full h-auto lg:h-full bg-black rounded-[2rem] p-8 md:p-10 flex flex-col justify-center relative overflow-hidden border border-white/10 group/vacations">
+    <div className="w-full h-auto lg:h-full bg-black rounded-[2rem] px-3 py-4 md:p-10 flex flex-col justify-start relative overflow-hidden border border-white/10 group/vacations">
       {/* Background Glow */}
       <div className="absolute -top-24 -right-24 w-64 h-64 bg-[var(--primary)]/10 blur-[100px] rounded-full transition-all duration-700 group-hover/vacations:bg-[var(--primary)]/20" />
       <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/5 blur-[100px] rounded-full" />
       
       <div className="relative z-10">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6 }}
         >
           <h3 className="text-xl md:text-2xl font-satoshi font-medium mb-4 text-white leading-tight">
@@ -775,12 +794,12 @@ const VacationsDescription = ({ lang }: { lang: Language }) => {
   );
 };
 
-const PortfolioSlider = ({ lang }: { lang: Language }) => {
+const PortfolioSlider = ({ lang, isMobile }: { lang: Language; isMobile: boolean }) => {
   const t = translations[lang].portfolio;
   const [activeIndex, setActiveIndex] = useState(0);
   const projects = [
     { 
-      title: "Wami Vacations", 
+      title: "Wami Vacations – HR Experience Layer ✨", 
       category: "HR Tech", 
       description: "", 
       id: "wami-vacations",
@@ -808,10 +827,10 @@ const PortfolioSlider = ({ lang }: { lang: Language }) => {
             {/* Left Card: Wami Vacations Description */}
             <motion.div
               key={`${activeIndex}-0`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6 }}
               className="relative h-auto lg:aspect-video rounded-[2rem] border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden flex items-center justify-center group transition-colors"
             >
               <div className="w-full h-full">
@@ -822,10 +841,10 @@ const PortfolioSlider = ({ lang }: { lang: Language }) => {
             {/* Right Card: WAMIOFF Platform */}
             <motion.div
               key={`${activeIndex}-1`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6, delay: isMobile ? 0 : 0.1 }}
               className="relative h-auto lg:aspect-video rounded-[2rem] border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden flex items-center justify-center group hover:border-[#FFD700]/30 transition-colors"
             >
               <div className="w-full h-full">
@@ -838,7 +857,7 @@ const PortfolioSlider = ({ lang }: { lang: Language }) => {
               </div>
 
               {/* Info Overlay on Hover */}
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-6 text-center backdrop-blur-sm">
+              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center px-3 py-4 md:p-6 text-center backdrop-blur-sm">
                 <h4 className="text-xl font-bold text-white mb-2">{t.wamioff.title}</h4>
                 <p className="text-zinc-300 text-sm mb-4">{t.wamioff.category}</p>
                 <button className="px-6 py-2 bg-[#FFD700] text-black rounded-full text-sm font-bold whitespace-nowrap">{t.viewCase}</button>
@@ -851,14 +870,67 @@ const PortfolioSlider = ({ lang }: { lang: Language }) => {
   );
 };
 
+const BorderBeam = ({ delay = 0, duration = 8 }: { delay?: number; duration?: number }) => {
+  return (
+    <div className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden">
+      <motion.div
+        animate={{
+          offsetDistance: ["0%", "100%"],
+        }}
+        transition={{
+          duration: duration,
+          repeat: Infinity,
+          ease: "linear",
+          delay: delay,
+        }}
+        style={{
+          position: "absolute",
+          width: "80px",
+          height: "2px",
+          background: "linear-gradient(90deg, transparent, var(--primary), transparent)",
+          offsetPath: "rect(0% 100% 100% 0% round 16px)",
+          filter: "blur(2px)",
+          zIndex: 1,
+          opacity: 0.6
+        }}
+      />
+      {/* The "Firefly" dot */}
+      <motion.div
+        animate={{
+          offsetDistance: ["0%", "100%"],
+        }}
+        transition={{
+          duration: duration,
+          repeat: Infinity,
+          ease: "linear",
+          delay: delay,
+        }}
+        style={{
+          position: "absolute",
+          width: "4px",
+          height: "4px",
+          borderRadius: "50%",
+          backgroundColor: "var(--primary)",
+          boxShadow: "0 0 10px 2px var(--primary)",
+          offsetPath: "rect(0% 100% 100% 0% round 16px)",
+          zIndex: 2
+        }}
+      />
+    </div>
+  );
+};
+
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem('language');
     return (saved === 'en' || saved === 'ua' || saved === 'de') ? saved as Language : 'en';
   });
+  const [isMobile, setIsMobile] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEmailSelectorOpen, setIsEmailSelectorOpen] = useState(false);
+  const [expertiseIndex, setExpertiseIndex] = useState(0);
+  const [processIndex, setProcessIndex] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const { scrollY } = useScroll();
@@ -871,13 +943,36 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
       setShowScrollTop(window.scrollY > window.innerHeight);
     };
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const interval = setInterval(() => {
+      setExpertiseIndex((prev) => (prev + 1) % t.expertise.items.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [isMobile, t.expertise.items.length]);
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const interval = setInterval(() => {
+      setProcessIndex((prev) => (prev + 1) % t.process.items.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [isMobile, t.process.items.length]);
 
   const navLinks = [
     { label: t.nav.benefits, href: '#benefits' },
@@ -905,12 +1000,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-black text-white selection:bg-primary selection:text-black relative overflow-x-hidden">
-      <CustomCursor />
+      <CustomCursor isMobile={isMobile} />
       {/* Global Grid Background */}
       <div className="fixed inset-0 grid-background pointer-events-none -z-10" />
 
       {/* --- Header --- */}
-      <header className="fixed top-6 left-0 right-0 z-40 px-6 transition-all duration-300">
+      <header className="fixed top-6 left-0 right-0 z-40 px-4 md:px-6 transition-all duration-300">
         <div className={`max-w-7xl mx-auto px-4 md:px-6 flex items-center justify-between rounded-xl transition-all duration-300 ${scrolled ? 'bg-zinc-900/60 backdrop-blur-lg shadow-lg py-3 md:py-4' : 'bg-zinc-900/20 backdrop-blur-md py-4 md:py-6'}`}>
           {/* Left: Logo */}
           <a 
@@ -936,22 +1031,22 @@ export default function App() {
           {/* Right: Action Button & Mobile Toggle */}
           <div className="flex items-center gap-3 md:gap-4">
             {/* Language Switcher */}
-            <div className="flex items-center bg-white/5 border border-white/10 rounded-full p-1 mr-2">
+            <div className="flex items-center bg-zinc-900/40 border border-white/10 rounded-xl p-1 mr-2">
               <button 
                 onClick={() => setLanguage('en')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-full transition-all ${language === 'en' ? 'bg-[var(--primary)] text-black' : 'text-white/50 hover:text-white'}`}
+                className={`px-3 py-1 text-sm font-medium rounded-lg transition-all ${language === 'en' ? 'bg-white/10 text-[var(--primary)]' : 'text-white/40 hover:text-white'}`}
               >
                 EN
               </button>
               <button 
                 onClick={() => setLanguage('de')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-full transition-all ${language === 'de' ? 'bg-[var(--primary)] text-black' : 'text-white/50 hover:text-white'}`}
+                className={`px-3 py-1 text-sm font-medium rounded-lg transition-all ${language === 'de' ? 'bg-white/10 text-[var(--primary)]' : 'text-white/40 hover:text-white'}`}
               >
                 DE
               </button>
               <button 
                 onClick={() => setLanguage('ua')}
-                className={`px-2 py-1 text-[10px] font-bold rounded-full transition-all ${language === 'ua' ? 'bg-[var(--primary)] text-black' : 'text-white/50 hover:text-white'}`}
+                className={`px-3 py-1 text-sm font-medium rounded-lg transition-all ${language === 'ua' ? 'bg-white/10 text-[var(--primary)]' : 'text-white/40 hover:text-white'}`}
               >
                 UA
               </button>
@@ -978,7 +1073,7 @@ export default function App() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="absolute top-full left-6 right-6 mt-2 bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-6 xl:hidden flex flex-col gap-4 shadow-2xl"
+              className="absolute top-full left-4 right-4 md:left-6 md:right-6 mt-2 bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-6 xl:hidden flex flex-col gap-4 shadow-2xl"
             >
               <div className="grid grid-cols-2 gap-4">
                 {navLinks.map((link) => (
@@ -995,7 +1090,7 @@ export default function App() {
               <div className="h-px bg-white/5 my-2" />
               <button 
                 onClick={() => { setIsModalOpen(true); setIsMenuOpen(false); }}
-                className="btn-primary w-full py-3 text-sm sm:text-base whitespace-nowrap overflow-hidden text-ellipsis"
+                className="btn-primary w-full py-3 text-lg whitespace-nowrap overflow-hidden text-ellipsis"
               >
                 {t.nav.getVibeCheck}
               </button>
@@ -1005,7 +1100,7 @@ export default function App() {
       </header>
 
       {/* --- Hero Section --- */}
-      <div className="px-6 relative">
+      <div className="px-4 md:px-6 relative">
         {/* Background Glows */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-full bg-[var(--primary)]/5 blur-[120px] rounded-full -z-10" />
         <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-[var(--primary)]/5 blur-[80px] rounded-full -z-10" />
@@ -1013,7 +1108,7 @@ export default function App() {
         {/* Engineering Grid background */}
         <EngineeringGrid />
         
-        <section id="home" className="pt-64 pb-32 max-w-7xl mx-auto flex flex-col items-center text-center relative">
+        <section id="home" className="pt-32 md:pt-64 pb-32 max-w-7xl mx-auto flex flex-col items-center text-center relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1060,10 +1155,10 @@ export default function App() {
               duration: 2.5,
               ease: [0.16, 1, 0.3, 1] 
             }}
-            whileHover="hover"
-            whileTap="tap"
+            whileHover={isMobile ? undefined : "hover"}
+            whileTap={isMobile ? undefined : "tap"}
             onClick={() => setIsModalOpen(true)}
-            className="btn-primary flex items-center gap-2 group relative whitespace-nowrap text-sm sm:text-base md:text-lg"
+            className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2 group relative whitespace-nowrap text-lg"
           >
             <span className="flex items-center gap-2 relative z-10">
               {t.hero.cta}
@@ -1098,7 +1193,7 @@ export default function App() {
       </div>
 
       {/* --- Section 1: Benefits --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="benefits" className="py-20 md:py-32 max-w-7xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1109,7 +1204,7 @@ export default function App() {
             <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
               {t.benefits.label}
             </span>
-            <h2 className="text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
+            <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
               {t.benefits.title}
             </h2>
           </motion.div>
@@ -1118,11 +1213,11 @@ export default function App() {
             {t.benefits.items.map((item, i) => (
               <motion.div 
                 key={i}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className={`group relative bg-zinc-900/40 backdrop-blur-sm border border-white/5 p-6 rounded-2xl transition-all duration-500 flex flex-col h-full ${i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.6, delay: isMobile ? 0 : i * 0.1 }}
+                className={`group relative bg-zinc-900/40 backdrop-blur-sm border border-white/5 px-3 py-4 md:p-6 rounded-2xl transition-all duration-500 flex flex-col h-full ${i === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
               >
                 <div className="mb-8">
                   {i === 0 && <HypothesisVisual />}
@@ -1142,7 +1237,7 @@ export default function App() {
       </div>
 
       {/* --- Section 2: Synergy --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="expertise" className="py-20 md:py-32 max-w-7xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1153,39 +1248,91 @@ export default function App() {
             <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
               {t.expertise.label}
             </span>
-            <h2 className="text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
+            <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
               {t.expertise.title}
             </h2>
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-6 w-full">
-            {t.expertise.items.map((item, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 40, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ 
-                  duration: 0.8, 
-                  delay: i * 0.1,
-                  ease: [0.21, 0.47, 0.32, 0.98]
-                }}
-                className={`bg-zinc-900/40 backdrop-blur-sm border border-white/5 p-8 md:p-10 min-h-[300px] flex flex-col justify-center rounded-2xl transition-all duration-500 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.33%-16px)] ${i === 4 ? 'md:w-full lg:w-[calc(33.33%-16px)]' : ''}`}
-              >
-                <h3 className="text-xl font-satoshi font-medium mb-4 text-[var(--primary)]">
-                  {item.title}
-                </h3>
-                <p className="text-lg md:text-xl text-white font-light leading-relaxed">
-                  {item.desc}
-                </p>
-              </motion.div>
-            ))}
+            {isMobile ? (
+              <div className="relative w-full h-[380px] sm:h-[320px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={expertiseIndex}
+                    initial={{ opacity: 0, x: 40, rotateY: 15, scale: 0.95 }}
+                    animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: -40, rotateY: -15, scale: 0.95 }}
+                    transition={{ 
+                      duration: 0.6,
+                      ease: [0.23, 1, 0.32, 1]
+                    }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_, info) => {
+                      const threshold = 50;
+                      if (info.offset.x < -threshold) {
+                        setExpertiseIndex((prev) => (prev + 1) % t.expertise.items.length);
+                      } else if (info.offset.x > threshold) {
+                        setExpertiseIndex((prev) => (prev - 1 + t.expertise.items.length) % t.expertise.items.length);
+                      }
+                    }}
+                    className="absolute inset-0 bg-zinc-900/40 backdrop-blur-sm border border-white/5 p-3 md:p-10 flex flex-col justify-center rounded-2xl cursor-grab active:cursor-grabbing"
+                    style={{ perspective: "1000px", touchAction: "none" }}
+                  >
+                    <BorderBeam delay={expertiseIndex * 1.5} duration={10 + expertiseIndex} />
+                    <div className="absolute top-5 right-6 font-mono text-[10px] text-[var(--primary)] opacity-50">
+                      {String(expertiseIndex + 1).padStart(2, '0')} / {String(t.expertise.items.length).padStart(2, '0')}
+                    </div>
+                    <h3 className="text-xl font-satoshi font-medium mb-3 text-[var(--primary)] relative z-10">
+                      {t.expertise.items[expertiseIndex].title}
+                    </h3>
+                    <p className="text-lg text-white font-light leading-relaxed">
+                      {t.expertise.items[expertiseIndex].desc}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+                {/* Pagination Dots */}
+                <div className="absolute -bottom-8 left-0 right-0 flex justify-center gap-2">
+                  {t.expertise.items.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setExpertiseIndex(i)}
+                      className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === expertiseIndex ? 'bg-[var(--primary)] w-4' : 'bg-white/20'}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              t.expertise.items.map((item, i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ 
+                    duration: 0.6, 
+                    delay: isMobile ? 0 : i * 0.1,
+                    ease: "easeOut"
+                  }}
+                  className={`relative bg-zinc-900/40 backdrop-blur-sm border border-white/5 p-3 md:p-10 min-h-[300px] flex flex-col justify-center rounded-2xl transition-all duration-500 w-full md:w-[calc(50%-12px)] lg:w-[calc(33.33%-16px)] ${i === 4 ? 'md:w-full lg:w-[calc(33.33%-16px)]' : ''}`}
+                >
+                  <BorderBeam delay={i * 1.5} duration={10 + i} />
+                  <h3 className="text-xl font-satoshi font-medium mb-4 text-[var(--primary)] relative z-10">
+                    {item.title}
+                  </h3>
+                  <p className="text-lg md:text-xl text-white font-light leading-relaxed">
+                    {item.desc}
+                  </p>
+                </motion.div>
+              ))
+            )}
           </div>
         </section>
       </div>
 
       {/* --- Section 3: Target --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="target" className="py-20 md:py-32 max-w-7xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1196,7 +1343,7 @@ export default function App() {
             <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
               {t.target.label}
             </span>
-            <h2 className="text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
+            <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white mb-6">
               {t.target.title}
             </h2>
           </motion.div>
@@ -1210,15 +1357,15 @@ export default function App() {
               return (
                 <motion.div 
                   key={i}
-                  initial={{ opacity: 0, y: 40, scale: 0.95, filter: 'blur(10px)' }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                  viewport={{ once: true, margin: "-100px" }}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
                   transition={{ 
-                    duration: 0.8, 
-                    delay: i * 0.15,
-                    ease: [0.21, 0.47, 0.32, 0.98] 
+                    duration: 0.6, 
+                    delay: isMobile ? 0 : i * 0.15,
+                    ease: "easeOut"
                   }}
-                  className={`bg-zinc-900/40 backdrop-blur-sm border border-white/5 p-8 rounded-2xl transition-all duration-500 flex flex-col h-full ${staggers[i]} ${mdStaggers[i]}`}
+                  className={`bg-zinc-900/40 backdrop-blur-sm border border-white/5 px-3 py-4 md:px-5 md:py-8 rounded-2xl transition-all duration-500 flex flex-col h-full ${staggers[i]} ${mdStaggers[i]}`}
                 >
                   <div className="relative w-full h-48 bg-[#080808] rounded-xl overflow-hidden border border-white/5 flex items-center justify-center mb-8 group/icon">
                     {/* Subtle Grid Background */}
@@ -1243,21 +1390,21 @@ export default function App() {
                     {[...Array(6)].map((_, idx) => (
                       <motion.div
                         key={idx}
-                        className="absolute w-1 h-1 bg-white/40 rounded-full"
+                        className="absolute w-1 h-1 bg-[var(--primary)]/60 rounded-full"
                         initial={{ 
                           x: Math.random() * 200 - 100, 
                           y: Math.random() * 200 - 100,
                           opacity: 0 
                         }}
                         animate={{ 
-                          y: [0, -40, 0],
-                          x: [0, Math.random() * 20 - 10, 0],
-                          opacity: [0, 0.8, 0]
+                          y: [0, -60, 0],
+                          x: [0, Math.random() * 40 - 20, 0],
+                          opacity: [0, 1, 0]
                         }}
                         transition={{
-                          duration: 3 + Math.random() * 4,
+                          duration: 2 + Math.random() * 3,
                           repeat: Infinity,
-                          delay: Math.random() * 5,
+                          delay: Math.random() * 3,
                           ease: "easeInOut"
                         }}
                       />
@@ -1283,11 +1430,12 @@ export default function App() {
                       >
                         <motion.div
                           animate={{
-                            y: [0, -6, 0],
-                            scale: [1, 1.05, 1],
+                            y: [0, -12, 0],
+                            scale: [1, 1.1, 1],
+                            rotate: [0, 5, -5, 0],
                           }}
                           transition={{
-                            duration: 5,
+                            duration: 3,
                             repeat: Infinity,
                             ease: "easeInOut",
                           }}
@@ -1314,7 +1462,7 @@ export default function App() {
       </div>
 
       {/* --- Section 4: Partnership & Foundation --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="partnership" className="py-20 md:py-32 max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-12 gap-16 items-center">
             <div className="lg:col-span-7">
@@ -1327,27 +1475,41 @@ export default function App() {
                 <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
                   {t.partnership.label}
                 </span>
-                <h2 className="text-[32px] md:text-[40px] font-satoshi font-medium leading-[1.2] text-white mb-8 tracking-tight">
-                  {t.partnership.title1} <span className="relative inline-block">
-                    <span className="relative z-10 italic font-serif text-[var(--primary)] drop-shadow-[0_0_10px_rgba(251,248,80,0.3)]">{t.partnership.title2}</span>
+                <h2 className="text-2xl md:text-[40px] font-satoshi font-medium leading-[1.2] text-white mb-8 tracking-tight">
+                  {t.partnership.title1}
+                  <span className="relative inline-block px-1">
+                    <span className="relative z-10 text-white italic font-serif">{t.partnership.titleAlone}</span>
                     <motion.span 
-                      className="absolute bottom-2 left-0 w-full h-[1px] bg-[var(--primary)]/40 -z-0"
+                      className="absolute top-[58%] left-0 w-full h-[3px] bg-white -z-0"
                       initial={{ scaleX: 0 }}
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1.2, delay: 0.5, ease: "circOut" }}
+                      transition={{ duration: 0.8, delay: 0.3, ease: "circOut" }}
+                      style={{ originX: 0, translateY: "-50%" }}
                     />
-                  </span> {t.partnership.title3}
+                  </span>
+                  {t.partnership.title2}
+                  <span className="relative inline-block">
+                    <span className="relative z-10 italic font-serif text-[var(--primary)] drop-shadow-[0_0_10px_rgba(251,248,80,0.3)]">
+                      {t.partnership.titleTogether}
+                    </span>
+                  </span>
+                  {t.partnership.title3}
                 </h2>
                 <p className="text-lg md:text-xl text-white font-light leading-relaxed mb-12 max-w-2xl">
-                  {t.partnership.description}
+                  {t.partnership.description.split(/(\*\*.*?\*\*)/g).map((part, i) => {
+                    if (part.startsWith('**') && part.endsWith('**')) {
+                      return <strong key={i} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+                    }
+                    return part;
+                  })}
                 </p>
                 
                 <div className="grid grid-cols-2 gap-12 border-t border-white/5 pt-12">
                   {t.partnership.stats.map((stat, i) => (
                     <div key={i}>
                       <div className="font-mono text-[10px] uppercase tracking-widest text-white/40 mb-2">{stat.label}</div>
-                      <div className="text-5xl font-display text-white mb-1">{stat.value}<span className="text-[var(--primary)]">{stat.unit}</span></div>
+                      <div className="text-5xl font-display text-[var(--primary)] mb-1">{stat.value}<span className="text-white">{stat.unit}</span></div>
                       <div className="text-xs text-white/50 uppercase tracking-wider">{stat.desc}</div>
                     </div>
                   ))}
@@ -1370,7 +1532,7 @@ export default function App() {
       </div>
 
       {/* --- Section 5: Engine (Infinite Carousel) --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section className="overflow-hidden py-20 md:py-32 max-w-7xl mx-auto">
           <div className="flex whitespace-nowrap">
             <div className="flex gap-20 animate-scroll items-center">
@@ -1391,7 +1553,7 @@ export default function App() {
       </div>
 
       {/* --- Section 6: Process --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="process" className="py-20 md:py-32 max-w-7xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1402,45 +1564,95 @@ export default function App() {
             <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
               {t.process.label}
             </span>
-            <h2 className="text-[32px] md:text-[40px] font-satoshi font-medium tracking-tight text-white">
+            <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white">
               {t.process.title}
             </h2>
           </motion.div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-3xl overflow-hidden">
-            {t.process.items.map((step, i) => (
-              <motion.div 
-                key={i}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ 
-                  duration: 0.8, 
-                  delay: i * 0.1,
-                  ease: [0.21, 1.02, 0.47, 0.98]
-                }}
-                className="bg-black p-8 md:p-10"
-              >
-                <div className="flex justify-between items-start mb-8">
-                  <span className="font-mono text-[var(--primary)] text-sm tracking-widest">
-                    0{i + 1}
-                  </span>
-                  <div className="w-2 h-2 rounded-full bg-[var(--primary)]" />
+          <div className={isMobile ? "" : "grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-3xl overflow-hidden"}>
+            {isMobile ? (
+              <div className="relative w-full h-[320px] sm:h-[280px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={processIndex}
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -40 }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_, info) => {
+                      const threshold = 50;
+                      if (info.offset.x < -threshold) {
+                        setProcessIndex((prev) => (prev + 1) % t.process.items.length);
+                      } else if (info.offset.x > threshold) {
+                        setProcessIndex((prev) => (prev - 1 + t.process.items.length) % t.process.items.length);
+                      }
+                    }}
+                    className="absolute inset-0 bg-black p-3 rounded-3xl border border-white/10 flex flex-col justify-center cursor-grab active:cursor-grabbing"
+                    style={{ touchAction: "none" }}
+                  >
+                    <div className="flex justify-between items-start mb-8">
+                      <span className="font-mono text-[var(--primary)] text-sm tracking-widest">
+                        0{processIndex + 1}
+                      </span>
+                      <div className="w-2 h-2 rounded-full bg-[var(--primary)]" />
+                    </div>
+                    <h3 className="text-xl font-satoshi font-medium mb-4 text-white">
+                      {t.process.items[processIndex].title}
+                    </h3>
+                    <p className="text-lg text-white font-light leading-relaxed opacity-80">
+                      {t.process.items[processIndex].desc}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+                {/* Pagination Dots */}
+                <div className="absolute -bottom-8 left-0 right-0 flex justify-center gap-2">
+                  {t.process.items.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setProcessIndex(i)}
+                      className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === processIndex ? 'bg-[var(--primary)] w-4' : 'bg-white/20'}`}
+                    />
+                  ))}
                 </div>
-                <h3 className="text-xl font-satoshi font-medium mb-4 text-white">
-                  {step.title}
-                </h3>
-                <p className="text-lg md:text-xl text-white font-light leading-relaxed opacity-80">
-                  {step.desc}
-                </p>
-              </motion.div>
-            ))}
+              </div>
+            ) : (
+              t.process.items.map((step, i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ 
+                    duration: 0.6, 
+                    delay: isMobile ? 0 : i * 0.1,
+                    ease: "easeOut"
+                  }}
+                  className="bg-black p-3 md:p-10"
+                >
+                  <div className="flex justify-between items-start mb-8">
+                    <span className="font-mono text-[var(--primary)] text-sm tracking-widest">
+                      0{i + 1}
+                    </span>
+                    <div className="w-2 h-2 rounded-full bg-[var(--primary)]" />
+                  </div>
+                  <h3 className="text-xl font-satoshi font-medium mb-4 text-white">
+                    {step.title}
+                  </h3>
+                  <p className="text-lg md:text-xl text-white font-light leading-relaxed opacity-80">
+                    {step.desc}
+                  </p>
+                </motion.div>
+              ))
+            )}
           </div>
         </section>
       </div>
 
       {/* --- Section 7: Portfolio --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="portfolio" className="py-20 md:py-32 max-w-7xl mx-auto overflow-hidden">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1451,30 +1663,30 @@ export default function App() {
             <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
               {t.portfolio.label}
             </span>
-            <h2 className="text-[32px] md:text-[40px] font-satoshi font-medium tracking-tight text-white">
+            <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white">
               {t.portfolio.title}
             </h2>
           </motion.div>
 
-          <PortfolioSlider lang={language} />
+          <PortfolioSlider lang={language} isMobile={isMobile} />
         </section>
       </div>
 
       {/* --- Section 8: FAQ --- */}
-      <div className="px-6">
+      <div className="px-4 md:px-6">
         <section id="faq" className="py-20 md:py-32 max-w-7xl mx-auto">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-8">
               <span className="inline-block font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--primary)] mb-6 border-b border-[var(--primary)]/30 pb-1">
                 {t.faq.label}
               </span>
-              <h2 className="text-[32px] md:text-[40px] font-satoshi font-medium tracking-tight text-white">
+              <h2 className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white">
                 {t.faq.title}
               </h2>
             </div>
             <div className="space-y-4">
               {t.faq.items.map((faq, i) => (
-                <details key={i} className="group bg-zinc-900/40 border border-white/5 rounded-2xl p-6 cursor-pointer hover:border-[var(--primary)]/20 transition-colors">
+                <details key={i} className="group bg-zinc-900/40 border border-white/5 rounded-2xl p-3 md:p-6 cursor-pointer hover:border-[var(--primary)]/20 transition-colors">
                   <summary className="flex items-center justify-between font-medium list-none text-white transition-colors group-hover:text-[var(--primary)] group-open:text-[var(--primary)]">
                     {faq.q}
                     <ChevronDown className="group-open:rotate-180 transition-transform text-[var(--primary)]" />
@@ -1491,7 +1703,7 @@ export default function App() {
 
       {/* --- New Footer / CTA Section --- */}
       <section id="contact" className="relative pt-24 pb-0 px-0 max-w-none overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 text-center mb-20">
+        <div className="max-w-7xl mx-auto px-4 md:px-12 text-center mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1505,7 +1717,7 @@ export default function App() {
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            className="text-[32px] md:text-[40px] font-satoshi font-medium tracking-tight text-white mb-12"
+            className="text-3xl md:text-[40px] font-satoshi font-medium tracking-tight text-white mb-12"
           >
             {t.contact.title}
           </motion.h2>
@@ -1514,14 +1726,14 @@ export default function App() {
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             onClick={() => setIsModalOpen(true)}
-            className="btn-primary flex items-center gap-3 mx-auto group"
+            className="btn-primary w-full sm:w-auto flex items-center justify-center gap-3 mx-auto group"
           >
             {t.contact.cta} <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
           </motion.button>
         </div>
 
         {/* Social Links Grid */}
-        <div className="max-w-5xl mx-auto px-6 mb-20">
+        <div className="max-w-5xl mx-auto px-4 md:px-6 mb-20">
           <div className="flex flex-col gap-3 items-center">
             {/* First Row: 3 items */}
             <div className="flex flex-wrap justify-center gap-3">
@@ -1571,14 +1783,14 @@ export default function App() {
         </div>
 
         {/* Copyright and Back to Top */}
-        <div className="max-w-7xl mx-auto px-6 flex flex-col items-center gap-6 mb-12">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col items-center gap-6 mb-12">
           <p className="text-white text-xs text-center max-w-2xl">
             {t.footer.copyright}
           </p>
         </div>
 
         {/* Massive Text */}
-        <div className="max-w-7xl mx-auto px-6 w-full select-none pointer-events-none pb-12">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 w-full select-none pointer-events-none pb-12">
           <h1 className="flex justify-between w-full font-satoshi font-medium leading-none uppercase text-[10vw] lg:text-[9.5vw]">
             {"WAMISOFTWARE".split("").map((char, i) => (
               <span key={i} className={i < 4 ? "text-[var(--primary)]" : "text-white"}>
@@ -1600,8 +1812,8 @@ export default function App() {
             initial={{ opacity: 0, scale: 0.5, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.5, y: 20 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={isMobile ? undefined : { scale: 1.1 }}
+            whileTap={isMobile ? undefined : { scale: 0.9 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="fixed bottom-8 right-8 z-[9999] w-14 h-14 bg-[var(--primary)] text-black rounded-2xl flex items-center justify-center shadow-[0_10px_30px_rgba(251,248,80,0.3)] hover:shadow-[0_15px_40px_rgba(251,248,80,0.5)] transition-all group"
           >

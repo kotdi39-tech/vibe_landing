@@ -61,10 +61,12 @@ export const translations = {
     },
     partnership: {
       label: 'Partnership',
-      title1: 'You can go it alone, but ',
-      title2: 'moving together',
+      title1: 'You can go it ',
+      titleAlone: 'alone',
+      title2: ', but ',
+      titleTogether: 'moving together',
       title3: ' is always more secure.',
-      description: 'Vibe Coding provides the speed; the Wami team provides the foundation. By choosing us, you partner with a company that has 12 years of market expertise. Our analysts, designers, and QA experts are always by your side, ready to refine your vision and ensure your product’s success.',
+      description: 'Vibe Coding provides the speed; the Wami team provides the foundation. By choosing us, you partner with a company that has **12 years of market expertise**. Our analysts, designers, and QA experts are always by your side, ready to refine your vision and ensure your product’s success.',
       stats: [
         { label: 'Market Presence', value: '12', unit: 'Y', desc: 'Years of Engineering Excellence' },
         { label: 'Team Seniority', value: '99', unit: '%', desc: 'Senior-level Talent Density' }
@@ -216,10 +218,12 @@ export const translations = {
     },
     partnership: {
       label: 'Партнерство',
-      title1: 'Ви можете йти самі, але ',
-      title2: 'рухатися разом',
+      title1: 'Ви можете йти ',
+      titleAlone: 'самі',
+      title2: ', але ',
+      titleTogether: 'рухатися разом',
       title3: ' завжди безпечніше.',
-      description: 'Vibe Coding забезпечує швидкість; команда Wami забезпечує фундамент. Обираючи нас, ви стаєте партнером компанії з 12-річним досвідом на ринку. Наші аналітики, дизайнери та QA-експерти завжди поруч, готові вдосконалити ваше бачення та забезпечити успіх вашого продукту.',
+      description: 'Vibe Coding забезпечує швидкість; команда Wami забезпечує фундамент. Обираючи нас, ви стаєте партнером компанії з **12-річним досвідом на ринку**. Наші аналітики, дизайнери та QA-експерти завжди поруч, готові вдосконалити ваше бачення та забезпечити успіх вашого продукту.',
       stats: [
         { label: 'Присутність на ринку', value: '12', unit: 'Р', desc: 'Років інженерної досконалості' },
         { label: 'Сеньйорність команди', value: '99', unit: '%', desc: 'Щільність талантів сеньйор-рівня' }
@@ -371,10 +375,12 @@ export const translations = {
     },
     partnership: {
       label: 'Partnerschaft',
-      title1: 'Sie können es alleine versuchen, aber ',
-      title2: 'gemeinsam voranzukommen',
+      title1: 'Sie können es ',
+      titleAlone: 'alleine',
+      title2: ' versuchen, aber ',
+      titleTogether: 'gemeinsam voranzukommen',
       title3: ' ist immer sicherer.',
-      description: 'Vibe Coding liefert die Geschwindigkeit; das Wami-Team liefert das Fundament. Mit uns entscheiden Sie sich für einen Partner mit 12 Jahren Markterfahrung. Unsere Analysten, Designer und QA-Experten stehen Ihnen jederzeit zur Seite, um Ihre Vision zu verfeinern und den Erfolg Ihres Produkts sicherzustellen.',
+      description: 'Vibe Coding liefert die Geschwindigkeit; das Wami-Team liefert das Fundament. Mit uns entscheiden Sie sich für einen Partner mit **12 Jahren Markterfahrung**. Unsere Analysten, Designer und QA-Experten stehen Ihnen jederzeit zur Seite, um Ihre Vision zu verfeinern und den Erfolg Ihres Produkts sicherzustellen.',
       stats: [
         { label: 'Marktpräsenz', value: '12', unit: 'J', desc: 'Jahre technischer Exzellenz' },
         { label: 'Seniorität des Teams', value: '99', unit: '%', desc: 'Dichte an Senior-Talenten' }

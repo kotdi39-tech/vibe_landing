@@ -1,7 +1,7 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import path from "path";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -9,17 +9,6 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const PORT = 3000;
-  let resend: Resend | null = null;
-
-  const getResend = () => {
-    if (!resend) {
-      if (!process.env.RESEND_API_KEY) {
-        throw new Error("RESEND_API_KEY is missing. Please set it in the environment variables.");
-      }
-      resend = new Resend(process.env.RESEND_API_KEY);
-    }
-    return resend;
-  };
 
   app.use(express.json());
 
@@ -32,18 +21,37 @@ async function startServer() {
     }
 
     try {
-      if (!process.env.RESEND_API_KEY) {
-        console.warn("RESEND_API_KEY is missing. Email will not be sent.");
+      // SMTP Configuration
+      const host = process.env.SMTP_HOST;
+      const port = parseInt(process.env.SMTP_PORT || "587");
+      const user = process.env.SMTP_USER;
+      const pass = process.env.SMTP_PASS;
+      const from = process.env.SMTP_FROM || "WAMI Software <no-reply@wamisoftware.com>";
+      const to = process.env.CONTACT_EMAIL || "diana1nikiforova@gmail.com";
+
+      if (!host || !user || !pass) {
+        console.warn("SMTP credentials missing. Form received but email not sent.");
         return res.status(200).json({ 
           success: true, 
-          message: "Form received, but RESEND_API_KEY is not configured. Email not sent." 
+          message: "Form received, but SMTP is not configured. Email not sent." 
         });
       }
 
-      const { data, error } = await getResend().emails.send({
-        from: "WAMI Software <onboarding@resend.dev>",
-        to: ["diana1nikiforova@gmail.com"],
+      const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465, // true for 465, false for other ports
+        auth: {
+          user,
+          pass,
+        },
+      });
+
+      await transporter.sendMail({
+        from,
+        to,
         subject: `New Project Request from ${name}`,
+        text: `New Project Request\n\nName: ${name}\nEmail: ${email}\nMessage: ${message}`,
         html: `
           <h3>New Project Request</h3>
           <p><strong>Name:</strong> ${name}</p>
@@ -53,15 +61,10 @@ async function startServer() {
         `,
       });
 
-      if (error) {
-        console.error("Resend error:", error);
-        return res.status(500).json({ error: "Failed to send email" });
-      }
-
-      res.status(200).json({ success: true, data });
+      res.status(200).json({ success: true });
     } catch (err) {
-      console.error("Server error:", err);
-      res.status(500).json({ error: "Internal server error" });
+      console.error("SMTP error:", err);
+      res.status(500).json({ error: "Failed to send email" });
     }
   });
 
